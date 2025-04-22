@@ -1,0 +1,23 @@
+# Core Libraries
+requests
+feedparser
+arxiv
+python-dotenv
+PyYAML
+
+# Content Fetching
+newspaper3k
+lxml_html_clean
+
+# Potential Service Libraries (Add specific ones as needed)
+openai
+# google-cloud-aiplatform
+# elevenlabs 
+# google-cloud-texttospeech
+# boto3
+# google-cloud-storage
+# vercel-blob
+
+# Testing
+pytest
+pytest-mock 

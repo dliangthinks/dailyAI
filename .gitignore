@@ -1,0 +1,36 @@
+# Environment variables
+.env
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python virtual environment
+venv/
+.venv/
+env/
+.env/
+
+# Build and distribution artifacts
+build/
+dist/
+*.egg-info/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Output directories (adjust as needed)
+output/
+logs/
+
+# Data files (if they shouldn't be committed)
+data/
+
+# IDE/Editor specific files
+.vscode/
+.idea/
+*.swp
+*.swo 

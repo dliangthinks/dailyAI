@@ -1,0 +1,109 @@
+# Basic configuration structure for AI Daily MVP
+
+# --- Global Processing Settings ---
+max_articles_to_process: 1 # Controls the TOTAL number of articles to fetch and process
+gnews_query: "AI" # Centralized query string for GNews
+gnews_days_ago: 7 # How many days back to fetch GNews articles from (used for 'from' param)
+
+# --- Paths ---
+paths:
+  output_dir: output/
+  review_file: data/review_candidates.md
+  # Optional: log_file: logs/ai_daily.log
+
+# --- Logging Configuration ---
+logging:
+  level: INFO # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: '%(asctime)s - %(levelname)s - %(module)s - %(message)s'
+
+# --- Adapter Selection ---
+# Specify which concrete adapter implementations to use.
+# The keys here (e.g., 'summarizer') should match how they are looked up in main.py.
+# The values (e.g., 'openai') should correspond to specific adapter implementations
+# that will need to be written (e.g., OpenAISummarizerAdapter).
+adapters:
+  summarizer: openai # Options: openai, gemini, etc.
+  tts: deepinfra_tts   # Changed from openai_tts
+  storage: local    # Options: local, s3, gcs, vercel_blob
+
+# --- News Source Configuration ---
+# List of sources to fetch news candidates from.
+# Each source needs a 'type' corresponding to an adapter (e.g., gnews, arxiv, rss)
+# and specific configuration required by that adapter.
+news_sources:
+  - type: gnews
+    enabled: true
+    # API key loaded from environment variable: GNEWS_API_KEY
+    # query: "China" # Query now defined globally above
+    # max_results: 10 # Limit now controlled globally by max_articles_to_process
+    # Other potential GNews params: lang, country, from, to, etc.
+
+  - type: arxiv
+    enabled: true
+    query: 'cat:cs.AI OR cat:cs.LG OR cat:cs.CL' # Example categories
+    max_results: 10
+    sort_by: submittedDate # or relevance, lastUpdatedDate
+
+  # - type: rss
+  #   enabled: false
+  #   url: "https://example-ai-blog.com/rss"
+  #   max_results: 5
+
+# --- Service Specific Configurations ---
+# API Keys should ideally be loaded from environment variables (using python-dotenv)
+# but other non-sensitive configs can go here.
+
+services:
+  openai: # Configuration for OpenAI services (like summarization)
+    # OPENAI_API_KEY loaded from environment
+    summarizer_model: "gpt-4o-mini" # Example model for summarization
+    summarizer_prompt_template: | # Using YAML multiline string for readability
+      Please rewrite the following text for verbal delivery. Use engaging language and narrative voice.
+      Focus on the key findings, insights, impacts, or core arguments. 
+
+      TEXT:
+      {content}
+
+      SUMMARY:
+    # temperature: 0.5
+    # max_tokens: 250
+  openai_tts: # Configuration specific to OpenAI TTS
+    # OPENAI_API_KEY loaded from environment (shared with above)
+    model: "tts-1"
+    voice: "nova" # Example voice, others: echo, fable, onyx, nova, shimmer
+    # speed: 1.0 # Optional speed control (0.25 to 4.0)
+
+  deepinfra_tts: # Configuration specific to DeepInfra TTS
+    # DEEPINFRA_TOKEN loaded from environment
+    model: "hexgrad/Kokoro-82M" # As per example
+    voice: "af_heart"           # As per example
+
+  local_storage:
+    # No specific config needed for local storage adapter, uses paths.output_dir
+    pass
+
+  # elevenlabs:
+  #   # ELEVENLABS_API_KEY loaded from environment
+  #   # ELEVENLABS_VOICE_ID loaded from environment (or specify default here)
+  #   # voice_id: "<your_voice_id>" # Example: override env var if needed
+  #   model_id: "eleven_multilingual_v2"
+
+  # s3:
+  #   # AWS_ACCESS_KEY_ID loaded from environment
+  #   # AWS_SECRET_ACCESS_KEY loaded from environment
+  #   # AWS_REGION loaded from environment
+  #   bucket_name: "your-ai-daily-audio-bucket" # Replace with your actual bucket name
+  #   # Optional: region_name: "us-east-1"
+
+  # gemini:
+  #   # GOOGLE_API_KEY loaded from environment
+  #   model: "gemini-pro"
+
+  # google_tts:
+  #   # GOOGLE_APPLICATION_CREDENTIALS path set in environment
+  #   language_code: "en-US"
+  #   voice_name: "en-US-Wavenet-D"
+
+  # gcs:
+  #   # GOOGLE_APPLICATION_CREDENTIALS path set in environment
+  #   bucket_name: "your-ai-daily-gcs-bucket"
